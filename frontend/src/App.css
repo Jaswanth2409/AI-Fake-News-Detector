@@ -1,0 +1,904 @@
+/* =========================================
+   GLOBAL
+========================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(
+    135deg,
+    #f8fafc,
+    #eef4ff
+  );
+  color: #1f2937;
+}
+
+
+/* =========================================
+   APP
+========================================= */
+
+.app {
+  min-height: 100vh;
+  padding: 45px 20px;
+}
+
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.badge {
+  display: inline-block;
+
+  padding: 8px 15px;
+  margin-bottom: 15px;
+
+  border-radius: 20px;
+
+  background: #dbeafe;
+  color: #1d4ed8;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+}
+
+.header h1 {
+  font-size: 42px;
+  line-height: 1.2;
+  margin-bottom: 12px;
+
+  color: #172554;
+}
+
+.header p {
+  max-width: 700px;
+  margin: 0 auto;
+
+  color: #64748b;
+
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   MAIN CARD
+========================================= */
+
+.main-card,
+.result-card {
+  background: rgba(255, 255, 255, 0.96);
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 18px;
+
+  padding: 30px;
+
+  box-shadow:
+    0 10px 35px rgba(15, 23, 42, 0.07);
+
+  margin-bottom: 30px;
+}
+
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 8px;
+
+  color: #1e293b;
+
+  font-size: 24px;
+}
+
+.section-heading p {
+  color: #64748b;
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   TEXTAREA
+========================================= */
+
+textarea {
+  width: 100%;
+  min-height: 230px;
+
+  padding: 18px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  color: #1f2937;
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+
+  resize: vertical;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+textarea:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+textarea:disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   INPUT INFORMATION
+========================================= */
+
+.input-info {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 10px;
+  padding: 0 2px;
+
+  color: #64748b;
+
+  font-size: 13px;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.button-container {
+  display: flex;
+
+  gap: 10px;
+
+  margin-top: 18px;
+}
+
+.analyze-btn {
+  flex: 1;
+
+  padding: 15px 20px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: #2563eb;
+  color: white;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.analyze-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(37, 99, 235, 0.25);
+}
+
+.analyze-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.analyze-btn:disabled {
+  background: #94a3b8;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+
+/* Clear Button */
+
+.clear-btn {
+  padding: 15px 25px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+
+  background: white;
+  color: #475569;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.clear-btn:hover {
+  background: #f1f5f9;
+}
+
+
+/* =========================================
+   SPINNER
+========================================= */
+
+.spinner {
+  display: inline-block;
+
+  width: 14px;
+  height: 14px;
+
+  margin-right: 8px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+
+  border-top-color: white;
+
+  border-radius: 50%;
+
+  animation: spin 0.7s linear infinite;
+
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================
+   ERROR
+========================================= */
+
+.error-message {
+  margin-top: 15px;
+
+  padding: 13px 15px;
+
+  border-radius: 9px;
+
+  background: #fee2e2;
+
+  color: #b91c1c;
+
+  font-size: 14px;
+
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+
+/* =========================================
+   RESULT CARD
+========================================= */
+
+.result-card {
+  animation: resultAppear 0.4s ease-out;
+}
+
+@keyframes resultAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================================
+   RESULT HEADING
+========================================= */
+
+.result-heading {
+  text-align: center;
+
+  margin-bottom: 25px;
+}
+
+.result-heading h2 {
+  margin-bottom: 8px;
+
+  color: #1e293b;
+
+  font-size: 25px;
+}
+
+.result-heading p {
+  color: #64748b;
+
+  font-size: 14px;
+}
+
+
+/* =========================================
+   PREDICTION BANNER
+========================================= */
+
+.prediction-banner {
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+
+  padding: 22px;
+
+  margin-bottom: 24px;
+
+  border-radius: 16px;
+
+  border: 1px solid transparent;
+}
+
+.prediction-banner span {
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+.prediction-banner h3 {
+  margin-top: 4px;
+
+  font-size: 28px;
+}
+
+.prediction-banner.uncertain-result {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #d97706;
+}
+
+
+/* Fake */
+
+.prediction-banner.fake-result {
+  background: #fff1f2;
+
+  border-color: #fecdd3;
+
+  color: #dc2626;
+}
+
+
+/* Real */
+
+.prediction-banner.real-result {
+  background: #f0fdf4;
+
+  border-color: #bbf7d0;
+
+  color: #16a34a;
+}
+
+
+/* Prediction icon */
+
+.prediction-icon {
+  width: 50px;
+  height: 50px;
+
+  min-width: 50px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: white;
+
+  font-size: 25px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================
+   RESULT GRID
+========================================= */
+
+.result-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 18px;
+}
+
+
+/* =========================================
+   RESULT BOX
+========================================= */
+
+.result-box {
+  padding: 24px;
+
+  background: #f8fafc;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 16px;
+}
+
+.result-box-header {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+.result-box-header span {
+  color: #64748b;
+
+  font-size: 15px;
+
+  font-weight: 600;
+}
+
+.result-box-header strong {
+  color: #0f172a;
+
+  font-size: 22px;
+}
+
+.result-box small {
+  display: block;
+
+  margin-top: 10px;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+
+  background: #e2e8f0;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+
+  border-radius: 20px;
+
+  transition: width 0.8s ease;
+}
+
+.confidence-fill {
+  background: #2563eb;
+}
+
+.credibility-fill {
+  background: #16a34a;
+}
+
+
+/* =========================================
+   RISK CARD
+========================================= */
+
+.risk-card {
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+}
+
+.result-label {
+  color: #64748b;
+
+  font-size: 15px;
+
+  font-weight: 600;
+}
+
+.risk-value {
+  margin-top: 12px;
+
+  font-size: 30px;
+
+  font-weight: 700;
+}
+
+
+/* Low */
+
+.risk-card.low {
+  background: #f0fdf4;
+
+  border-color: #bbf7d0;
+}
+
+.risk-card.low .risk-value {
+  color: #16a34a;
+}
+
+
+/* Medium */
+
+.risk-card.medium {
+  background: #fffbeb;
+
+  border-color: #fde68a;
+}
+
+.risk-card.medium .risk-value {
+  color: #d97706;
+}
+
+
+/* High */
+
+.risk-card.high {
+  background: #fff1f2;
+
+  border-color: #fecdd3;
+}
+
+.risk-card.high .risk-value {
+  color: #dc2626;
+}
+
+
+/* =========================================
+   ASSESSMENT
+========================================= */
+
+.assessment-box {
+  margin-top: 24px;
+
+  padding: 22px;
+
+  border-radius: 16px;
+
+  background: #f8fafc;
+
+  border-left: 4px solid #2563eb;
+}
+
+.assessment-box h3 {
+  margin-bottom: 8px;
+
+  color: #0f172a;
+
+  font-size: 17px;
+}
+
+.assessment-box p {
+  color: #475569;
+
+  line-height: 1.7;
+
+  font-size: 14px;
+}
+
+
+/* =========================================
+   DISCLAIMER
+========================================= */
+
+.disclaimer {
+  margin-top: 20px;
+
+  padding: 16px 18px;
+
+  border-radius: 12px;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+  text-align: center;
+
+  padding: 30px 10px 10px;
+
+  color: #64748b;
+}
+
+.footer p {
+  margin: 0;
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+.footer span {
+  display: block;
+
+  margin-top: 5px;
+
+  font-size: 12px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+
+  .container {
+    width: 92%;
+  }
+
+  .header h1 {
+    font-size: 38px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .app {
+    padding: 25px 12px;
+  }
+
+  .container {
+    width: 94%;
+  }
+
+  .header {
+    margin-bottom: 25px;
+  }
+
+  .header h1 {
+    font-size: 30px;
+  }
+
+  .header p {
+    font-size: 14px;
+  }
+
+  .badge {
+    font-size: 11px;
+
+    padding: 7px 12px;
+  }
+
+  .main-card,
+  .result-card {
+    padding: 20px 16px;
+
+    border-radius: 16px;
+  }
+
+  .section-heading h2,
+  .result-heading h2 {
+    font-size: 22px;
+  }
+
+  .section-heading p,
+  .result-heading p {
+    font-size: 14px;
+  }
+
+  textarea {
+    min-height: 240px;
+
+    padding: 15px;
+
+    font-size: 14px;
+  }
+
+  .input-info {
+    font-size: 12px;
+
+    gap: 10px;
+  }
+
+  .button-container {
+    flex-direction: column;
+
+    gap: 10px;
+  }
+
+  .analyze-btn,
+  .clear-btn {
+    width: 100%;
+
+    min-height: 48px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .prediction-banner {
+    padding: 18px;
+
+    gap: 12px;
+  }
+
+  .prediction-banner h3 {
+    font-size: 23px;
+  }
+
+  .prediction-icon {
+    width: 42px;
+    height: 42px;
+
+    min-width: 42px;
+
+    font-size: 20px;
+  }
+
+  .result-box {
+    padding: 18px;
+  }
+
+  .result-box-header strong {
+    font-size: 18px;
+  }
+
+  .risk-value {
+    font-size: 26px;
+  }
+
+  .assessment-box {
+    padding: 17px;
+  }
+
+  .assessment-box p {
+    font-size: 13px;
+  }
+
+  .disclaimer {
+    font-size: 12px;
+
+    padding: 14px;
+  }
+
+  .footer {
+    font-size: 12px;
+  }
+
+}
+
+
+/* =========================================
+   VERY SMALL PHONES
+========================================= */
+
+@media (max-width: 380px) {
+
+  .container {
+    width: 96%;
+  }
+
+  .header h1 {
+    font-size: 26px;
+  }
+
+  .main-card,
+  .result-card {
+    padding: 16px 12px;
+  }
+
+  textarea {
+    min-height: 210px;
+  }
+
+  .prediction-banner h3 {
+    font-size: 20px;
+  }
+
+  .result-box-header {
+    flex-direction: column;
+
+    align-items: flex-start;
+  }
+
+}
