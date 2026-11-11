@@ -1,261 +1,144 @@
-# 📰 AI Fake News Detection System
+# AI Fake News Detection System
 
-An end-to-end **AI-powered Fake News Detection System** that analyzes news articles using Natural Language Processing (NLP) and Machine Learning.
+An end-to-end machine learning application that analyzes news article text and predicts whether it is likely to be **Fake**, **Real**, or **Uncertain**. The system uses Natural Language Processing (NLP), TF-IDF feature extraction, and Logistic Regression to generate predictions along with confidence, credibility, and misinformation-risk indicators.
 
-The system provides:
+## Features
 
-- 🧠 Fake/Real news prediction
-- 📊 Prediction confidence
-- ⭐ Credibility score
-- ⚠️ Misinformation risk level
-- 🔌 FastAPI REST API
-- 💻 React-based web interface
-- 📈 Model evaluation and error analysis
-- 🎯 Confidence-threshold analysis
-- 🌐 External validation
+- **Fake News Classification:** Classifies news articles as Fake or Real.
+- **Uncertainty Detection:** Returns an Uncertain result when prediction confidence is below the configured threshold.
+- **Prediction Confidence:** Displays the model's confidence in its prediction.
+- **Fake and Real Probabilities:** Shows the estimated probability for both classes.
+- **Credibility Score:** Provides a model-based credibility indicator from 0 to 100.
+- **Misinformation Risk Level:** Displays Low, Medium, or High risk.
+- **Text Validation:** Checks whether the submitted article contains meaningful text before prediction.
+- **Interactive Web Interface:** React-based interface for entering news articles and viewing results.
+- **REST API:** FastAPI backend for model inference.
+- **Model Evaluation:** Includes classification reports, confusion matrices, and error analysis.
+- **Confidence Threshold Analysis:** Evaluates the relationship between prediction accuracy and coverage.
+- **External Validation:** Tests model performance on a separate external dataset.
 
----
-
-## 📌 Overview
-
-The rapid growth of online news and social media has made the spread of misinformation increasingly difficult to control.
-
-This project develops a machine-learning-based system that analyzes the textual content of a news article and estimates whether the article is likely to be **Fake** or **Real**.
-
-The system combines:
+## System Architecture
 
 ```text
-News Article
-     ↓
-Text Preprocessing
-     ↓
-TF-IDF Feature Extraction
-     ↓
-Machine Learning Model
-     ↓
-Prediction + Confidence
-     ↓
-Credibility Score + Risk Level
-     ↓
-React User Interface
+              User
+               |
+               v
+        React Frontend
+               |
+          HTTP POST
+               |
+               v
+         FastAPI Backend
+               |
+               v
+       Input Validation
+               |
+               v
+        Text Cleaning
+               |
+               v
+       TF-IDF Vectorizer
+               |
+               v
+       Logistic Regression
+               |
+               v
+      Prediction Probabilities
+               |
+               v
+      Confidence Threshold
+               |
+               v
+     Prediction + Credibility
+          + Risk Level
+               |
+               v
+        React Results UI
 ```
 
-The application is designed as a complete machine-learning application rather than only a standalone classification model.
+## Machine Learning Approach
 
----
+### 1. Dataset Preparation
 
-# 🎯 Problem Statement
+The project uses two news datasets:
 
-Online misinformation can influence public opinion, create confusion, and spread rapidly through digital platforms.
+- `Fake.csv`
+- `True.csv`
 
-Manual verification of every news article is time-consuming and difficult to scale.
+The preprocessing pipeline:
+- Assigns labels to fake and real articles.
+- Combines the datasets.
+- Removes duplicate articles.
+- Handles missing titles and article text.
+- Combines the title and article content.
+- Cleans text by converting it to lowercase and removing URLs, HTML tags, special characters, and extra spaces.
+- Removes empty cleaned articles.
+- Shuffles the processed dataset.
 
-The objective of this project is to develop an automated NLP-based system capable of analyzing news text and providing an estimated classification together with additional indicators that help users interpret the prediction.
+The processed data is saved as `processed_news.csv`.
 
----
+### 2. TF-IDF Feature Extraction
 
-# 🚀 Key Features
+The system uses **Term Frequency–Inverse Document Frequency (TF-IDF)** to convert news text into numerical feature vectors.
 
-## 1. Fake News Classification
+The vectorizer is configured with:
+- Maximum features: 50,000
+- N-gram range: (1, 2)
+- English stop-word removal
+- Sublinear term frequency scaling
 
-The system classifies submitted news articles as:
+This allows the model to use both individual words and two-word combinations as features.
 
-- **Fake**
-- **Real**
+### 3. Logistic Regression
 
-The classification is generated using a trained machine-learning model.
+The classification model is trained using Scikit-learn's Logistic Regression.
 
----
+Training configuration:
+- Maximum iterations: 1,000
+- Random state: 42
+- Train-test split: 80:20
+- Stratified sampling
 
-## 2. Prediction Confidence
+The trained model and TF-IDF vectorizer are saved as reusable `.pkl` files.
 
-The system provides a confidence value associated with the model prediction.
+## Prediction Workflow
 
-Example:
+1. The user enters or pastes a news article.
+2. The frontend sends the article text to the FastAPI backend.
+3. The backend validates the input.
+4. The text is cleaned using the preprocessing logic.
+5. The TF-IDF vectorizer converts the text into numerical features.
+6. Logistic Regression predicts the class probabilities.
+7. The system calculates prediction confidence and credibility score.
+8. A confidence threshold determines whether the prediction is Fake, Real, or Uncertain.
+9. The backend calculates the misinformation-risk level.
+10. The frontend displays the results.
 
-```text
-Prediction : Real
-Confidence : 87.42%
-```
+## Prediction Logic
 
-Confidence is used as an indicator of how strongly the model favors its prediction.
+The current prediction implementation uses a **60% confidence threshold**.
 
----
+| Condition | Result |
+|---|---|
+| Confidence below 60% | Uncertain |
+| Confidence at least 60%, predicted class Fake | Fake |
+| Confidence at least 60%, predicted class Real | Real |
 
-## 3. Credibility Score
+Risk-level logic:
 
-A credibility score is presented on a scale of:
+| Prediction | Confidence | Risk Level |
+|---|---:|---|
+| Uncertain | Below 60% | Medium |
+| Fake | 85% or above | High |
+| Fake | Below 85%, but at least 60% | Medium |
+| Real | 85% or above | Low |
+| Real | Below 85%, but at least 60% | Medium |
 
-```text
-0 – 100
-```
+The credibility score is based on the model's estimated probability for the Real class.
 
-A higher score represents a more favorable model-based credibility assessment.
+## Model Performance
 
-The score should be interpreted as an estimate generated by the system, not as an independent fact-checking result.
-
----
-
-## 4. Risk Level
-
-The application provides a misinformation-risk indicator such as:
-
-```text
-Low
-Medium
-High
-```
-
-This gives users an additional way to interpret the model output.
-
----
-
-## 5. Confidence Threshold
-
-The project includes confidence-threshold analysis to identify predictions where the model is sufficiently confident.
-
-The external validation experiments showed that increasing the confidence threshold improves accuracy among retained predictions, but also increases the number of uncertain predictions.
-
-The project therefore avoids selecting a threshold based only on maximum accuracy and considers both:
-
-- Accuracy
-- Prediction coverage
-
----
-
-## 6. FastAPI Backend
-
-A REST API is implemented using FastAPI.
-
-The backend provides the prediction endpoint:
-
-```text
-POST /predict
-```
-
----
-
-## 7. React Frontend
-
-The frontend is developed using React and provides:
-
-- News article input
-- Character count
-- Analyze button
-- Loading state
-- Error handling
-- Prediction display
-- Confidence visualization
-- Credibility score
-- Risk level
-
----
-
-## 8. Model Evaluation
-
-The project includes dedicated scripts for:
-
-- Model evaluation
-- Classification report
-- Confusion matrix
-- Error analysis
-- Confidence analysis
-- External validation
-- External threshold analysis
-
-This makes the project more suitable for evaluating model behavior beyond a single accuracy value.
-
----
-
-# 🏗️ System Architecture
-
-```text
-                        ┌─────────────────────┐
-                        │       User          │
-                        └──────────┬──────────┘
-                                   │
-                                   ▼
-                        ┌─────────────────────┐
-                        │   React Frontend    │
-                        │                     │
-                        │ News Article Input  │
-                        │ Results Display     │
-                        └──────────┬──────────┘
-                                   │
-                              HTTP POST
-                                   │
-                                   ▼
-                        ┌─────────────────────┐
-                        │    FastAPI API      │
-                        │                     │
-                        │    /predict         │
-                        └──────────┬──────────┘
-                                   │
-                                   ▼
-                        ┌─────────────────────┐
-                        │ Text Preprocessing  │
-                        └──────────┬──────────┘
-                                   │
-                                   ▼
-                        ┌─────────────────────┐
-                        │  TF-IDF Vectorizer  │
-                        └──────────┬──────────┘
-                                   │
-                                   ▼
-                        ┌─────────────────────┐
-                        │  ML Classification  │
-                        │       Model         │
-                        └──────────┬──────────┘
-                                   │
-                                   ▼
-                     ┌──────────────────────────┐
-                     │ Prediction + Confidence  │
-                     │ Credibility + Risk Level │
-                     └────────────┬─────────────┘
-                                  │
-                                  ▼
-                        ┌─────────────────────┐
-                        │   React Results     │
-                        └─────────────────────┘
-```
-
----
-
-# 🧠 Machine Learning Approach
-
-## Natural Language Processing
-
-The system processes news articles as textual data.
-
-The general pipeline is:
-
-```text
-Raw News Article
-       ↓
-Text Preprocessing
-       ↓
-TF-IDF Vectorization
-       ↓
-Feature Representation
-       ↓
-Trained ML Model
-       ↓
-Fake / Real Prediction
-```
-
-### TF-IDF
-
-Term Frequency–Inverse Document Frequency (TF-IDF) is used to convert textual news content into numerical feature vectors that can be processed by the machine-learning model.
-
-The trained TF-IDF vectorizer is stored and reused during inference.
-
----
-
-# 📊 Model Performance
-
-The model was evaluated using a separate validation/test dataset.
-
-## Validation Results
+The model was evaluated on a separate test split containing **7,731 samples**.
 
 | Metric | Result |
 |---|---:|
@@ -264,163 +147,119 @@ The model was evaluated using a separate validation/test dataset.
 | Recall | **99.48%** |
 | F1 Score | **99.06%** |
 
----
+### Confusion Matrix
 
-## Classification Report
+| Actual / Predicted | Fake | Real |
+|---|---:|---:|
+| Fake | 3,434 | 58 |
+| Real | 22 | 4,217 |
 
-| Class | Precision | Recall | F1-Score | Support |
-|---|---:|---:|---:|---:|
-| Fake | 0.99 | 0.98 | 0.99 | 3,492 |
-| Real | 0.99 | 0.99 | 0.99 | 4,239 |
-| **Overall Accuracy** | | | **0.99** | **7,731** |
+The evaluation identified:
+- 58 fake articles predicted as real.
+- 22 real articles predicted as fake.
 
----
+These results describe performance on the internal test split and should not be interpreted as guaranteed real-world accuracy.
 
-## Confusion Matrix
+## Confidence Threshold Analysis
 
-```text
-              Predicted
-             Fake   Real
-Actual Fake   3434    58
-Actual Real     22  4217
-```
+The project evaluates how changing the confidence threshold affects accuracy and the number of predictions retained.
 
-The validation evaluation identified:
+### Internal Validation Results
 
-```text
-Fake articles predicted as Real : 58
-Real articles predicted as Fake : 22
-
-False Positive Rate : 0.52%
-False Negative Rate : 1.66%
-```
-
----
-
-# 🎯 Confidence Analysis
-
-A dedicated confidence analysis was performed to understand how model confidence affects prediction accuracy.
-
-## Validation Threshold Results
-
-| Threshold | Samples Kept | Accuracy |
+| Threshold | Samples Retained | Accuracy |
 |---:|---:|---:|
 | 50% | 7,731 | 98.97% |
 | 55% | 7,684 | 99.26% |
 | 60% | 7,626 | 99.55% |
 | 65% | 7,579 | 99.64% |
-| 70% | 7,486 | **99.76%** |
+| 70% | 7,486 | 99.76% |
 | 75% | 7,394 | 99.80% |
 | 80% | 7,226 | 99.83% |
 | 85% | 6,928 | 99.88% |
 | 90% | 6,313 | 99.92% |
 | 95% | 4,818 | 99.98% |
 
-Higher thresholds resulted in higher accuracy among retained predictions, but fewer predictions were retained.
+Increasing the threshold improves accuracy among retained predictions, but reduces prediction coverage.
 
-Therefore, threshold selection should consider both **accuracy and coverage** rather than accuracy alone.
+For example, at a 70% threshold:
+- Retained predictions: 7,486
+- Uncertain predictions: 245
+- Accuracy among retained predictions: 99.76%
 
----
+This demonstrates why accuracy and coverage should be evaluated together.
 
-# 🌐 External Validation
+## External Validation
 
-To evaluate generalization beyond the original validation data, an external validation dataset containing:
+To evaluate performance beyond the internal test data, the project uses an external validation dataset containing:
 
-```text
-Total articles : 40
-Real articles  : 20
-Fake articles  : 20
-```
+- 20 fake articles
+- 20 real articles
+- 40 articles in total
 
-was evaluated.
+### Results at a 70% Confidence Threshold
 
-At the selected 70% confidence threshold:
+| Metric | Result |
+|---|---:|
+| Confident Predictions | 14 |
+| Uncertain Predictions | 26 |
+| Coverage | 35.00% |
+| Uncertainty Rate | 65.00% |
+| Accuracy | 92.86% |
+| Precision | 66.67% |
+| Recall | 100.00% |
+| F1 Score | 80.00% |
 
-```text
-Confident predictions : 14
-Uncertain predictions : 26
+These classification metrics are calculated on the 14 confident predictions, not all 40 articles.
 
-Coverage              : 35.00%
-Uncertainty rate      : 65.00%
+The external validation results show that internal validation performance does not necessarily translate directly to unseen news articles.
 
-Accuracy              : 92.86%
-Precision             : 66.67%
-Recall                : 100.00%
-F1 Score              : 80.00%
-```
+### External Threshold Analysis
 
-External validation produced different results from the internal validation dataset.
-
-This highlights an important property of machine-learning systems:
-
-> High validation performance does not necessarily guarantee identical performance on unseen real-world content.
-
----
-
-# 🔬 External Threshold Analysis
-
-The external validation dataset was also evaluated at multiple confidence thresholds.
-
-| Threshold | Kept | Uncertain | Accuracy | Precision | Recall | F1 |
+| Threshold | Retained | Uncertain | Accuracy | Precision | Recall | F1 Score |
 |---:|---:|---:|---:|---:|---:|---:|
 | 50% | 40 | 0 | 82.50% | 80.95% | 85.00% | 82.93% |
 | 55% | 31 | 9 | 93.55% | 87.50% | 100.00% | 93.33% |
-| 60% | 25 | 15 | **96.00%** | **90.00%** | 100.00% | **94.74%** |
+| 60% | 25 | 15 | **96.00%** | **90.00%** | **100.00%** | **94.74%** |
 | 65% | 19 | 21 | 94.74% | 85.71% | 100.00% | 92.31% |
 | 70% | 14 | 26 | 92.86% | 66.67% | 100.00% | 80.00% |
 
-The results demonstrate the trade-off between:
+The 60% threshold achieved 96% accuracy on the retained external predictions, with 25 of the 40 articles retained. This is an experimental result on a small external dataset, not a guarantee of future performance.
 
-```text
-Prediction Coverage
-        ↕
-Prediction Reliability
-```
+## Technology Stack
 
-A higher threshold can improve reliability but may cause too many articles to be classified as uncertain.
-
----
-
-# 💻 Technology Stack
-
-## Machine Learning
-
+### Machine Learning and NLP
 - Python
 - Pandas
 - NumPy
 - Scikit-learn
-- TF-IDF
-- Pickle
+- TF-IDF Vectorizer
+- Logistic Regression
+- Joblib
 
-## Backend
-
+### Backend
 - FastAPI
 - Uvicorn
 - Pydantic
+- Python
 
-## Frontend
-
-- React
+### Frontend
+- React.js
 - JavaScript
 - HTML
 - CSS
 - Vite
 
-## Development Tools
-
-- Visual Studio Code
+### Development Tools
 - Git
 - GitHub
+- Visual Studio Code
 
----
-
-# 📁 Project Structure
+## Project Structure
 
 ```text
 AI-Fake-News-Detector/
 │
 ├── Backend/
-│   │
 │   ├── app/
 │   │   ├── __init__.py
 │   │   └── main.py
@@ -432,21 +271,22 @@ AI-Fake-News-Detector/
 │   └── requirements.txt
 │
 ├── ML/
+│   ├── dataset/
+│   │   ├── Fake.csv
+│   │   ├── True.csv
+│   │   └── processed_news.csv
 │   │
 │   ├── confidence_analysis.py
 │   ├── eda.py
 │   ├── evaluate_model.py
 │   ├── external_threshold_analysis.py
-│   ├── external_validation.csv
 │   ├── external_validation.py
 │   ├── predict.py
 │   ├── preprocessing.py
 │   └── train.py
 │
 ├── frontend/
-│   │
 │   ├── public/
-│   │
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── App.css
@@ -462,38 +302,27 @@ AI-Fake-News-Detector/
 └── README.md
 ```
 
----
+## Installation and Setup
 
-# ⚙️ Installation & Setup
+### Prerequisites
 
-## Prerequisites
-
-Make sure the following are installed:
+Install the following before running the application:
 
 - Python 3.x
 - Node.js
 - npm
 - Git
 
----
-
-# 1. Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Jaswanth2409/AI-Fake-News-Detector.git
-```
-
-Move into the project directory:
-
-```bash
 cd AI-Fake-News-Detector
 ```
 
----
+### 2. Backend Setup
 
-# 2. Backend Setup
-
-Navigate to the Backend directory:
+Navigate to the backend directory:
 
 ```bash
 cd Backend
@@ -501,65 +330,61 @@ cd Backend
 
 Create a virtual environment:
 
-### Windows
+**Windows**
 
 ```bash
 python -m venv venv
-```
-
-Activate it:
-
-```bash
 venv\Scripts\activate
 ```
 
-Install dependencies:
+**macOS / Linux**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Install the required packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+### 3. Start the Backend
 
-# 3. Start FastAPI
-
-From the `Backend` directory:
+From the `Backend` directory, run:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API will run at:
+The API will be available at:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-FastAPI documentation is available at:
+FastAPI interactive documentation:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
----
+### 4. Frontend Setup
 
-# 4. Frontend Setup
-
-Open another terminal.
-
-Navigate to:
+Open a new terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
 ```
 
-Install dependencies:
+Install frontend dependencies:
 
 ```bash
 npm install
 ```
 
-Start the React development server:
+Start the development server:
 
 ```bash
 npm run dev
@@ -571,21 +396,15 @@ The frontend will normally be available at:
 http://localhost:5173
 ```
 
----
+## API Usage
 
-# 🔌 API Usage
+### Prediction Endpoint
 
-## Endpoint
-
-```text
+```http
 POST /predict
 ```
 
----
-
-## Request
-
-Send a JSON request containing the news article:
+### Request Body
 
 ```json
 {
@@ -593,257 +412,70 @@ Send a JSON request containing the news article:
 }
 ```
 
----
-
-## Response
-
-Example:
+### Example Successful Response
 
 ```json
 {
+  "status": "success",
   "prediction": "Real",
-  "confidence": 72.45,
-  "credibility_score": 72.45,
-  "risk_level": "Medium"
+  "confidence": 87.42,
+  "fake_probability": 12.58,
+  "real_probability": 87.42,
+  "credibility_score": 87.42,
+  "risk_level": "Low"
 }
 ```
 
-The exact values depend on the submitted article and model output.
+The values above are illustrative. Actual results depend on the submitted article and model output.
 
----
+The API can also return an invalid-input response when the article does not meet the input-validation requirements.
 
-# 🧪 Model Evaluation Scripts
+## Model Development and Evaluation Scripts
 
-The project contains several scripts for analyzing the model.
+The `ML` directory contains dedicated scripts for model development and analysis.
 
-## Model Evaluation
+| Script | Purpose |
+|---|---|
+| `preprocessing.py` | Cleans and prepares the news datasets |
+| `eda.py` | Performs exploratory data analysis |
+| `train.py` | Trains the TF-IDF and Logistic Regression pipeline |
+| `predict.py` | Performs standalone news prediction |
+| `evaluate_model.py` | Evaluates classification performance |
+| `confidence_analysis.py` | Evaluates different confidence thresholds |
+| `external_validation.py` | Tests the model on external articles |
+| `external_threshold_analysis.py` | Compares external results across thresholds |
 
-```bash
-python evaluate_model.py
-```
+Run these scripts from the `ML` directory, using the dataset and model file paths expected by each script.
 
-Provides:
+## Limitations
 
-- Accuracy
-- Precision
-- Recall
-- F1 score
-- Classification report
-- Confusion matrix
-- Error analysis
+1. **Not a fact-checking service:** The system classifies textual patterns; it does not independently verify claims against trusted sources.
+2. **Dataset dependency:** Prediction quality depends on the training data and the patterns learned by the model.
+3. **Domain generalization:** Unfamiliar topics, writing styles, and new forms of misinformation may affect performance.
+4. **Confidence interpretation:** Model confidence is not the same as the actual probability that a news article is true.
+5. **External validation:** The external dataset contains only 40 articles, so its results are useful as an initial experiment rather than conclusive evidence of generalization.
+6. **Human verification:** Important news claims should always be checked against reliable and authoritative sources.
 
----
+## Future Enhancements
 
-## Confidence Analysis
+- Integration with trusted news and fact-checking sources.
+- Evidence retrieval and claim verification.
+- Source credibility analysis.
+- Explainable AI for prediction interpretation.
+- Transformer-based NLP models.
+- Multilingual fake-news detection.
+- Larger and more diverse external validation datasets.
+- Improved confidence calibration.
+- Real-time news analysis.
 
-```bash
-python confidence_analysis.py
-```
-
-Evaluates model performance at different confidence thresholds.
-
----
-
-## External Validation
-
-```bash
-python external_validation.py
-```
-
-Evaluates the trained model against the external validation dataset.
-
----
-
-## External Threshold Analysis
-
-```bash
-python external_threshold_analysis.py
-```
-
-Analyzes the effect of different confidence thresholds on external validation performance.
-
----
-
-# 🖥️ Application Workflow
-
-```text
-1. User opens the React application
-            ↓
-2. User enters/pastes a news article
-            ↓
-3. User clicks "Analyze News"
-            ↓
-4. React sends the article to FastAPI
-            ↓
-5. FastAPI preprocesses the text
-            ↓
-6. TF-IDF vectorizer converts text into features
-            ↓
-7. Machine-learning model generates prediction
-            ↓
-8. Backend calculates confidence,
-   credibility score and risk level
-            ↓
-9. JSON response is returned
-            ↓
-10. React displays the analysis
-```
-
----
-
-# 🛡️ Limitations
-
-The system has several limitations that should be considered.
-
-### 1. Model-Based Prediction
-
-The system predicts based on patterns learned from its training data.
-
-It does not independently verify claims against authoritative sources.
-
----
-
-### 2. Domain Generalization
-
-News articles from topics or writing styles significantly different from the training data may produce less reliable predictions.
-
----
-
-### 3. Confidence Is Not Truth Probability
-
-A model confidence score should not automatically be interpreted as the actual probability that an article is factually true or false.
-
----
-
-### 4. External Validation Performance
-
-The external validation results were lower than the internal validation results.
-
-This demonstrates that real-world generalization remains an important challenge.
-
----
-
-### 5. Human Verification
-
-The system should be considered an **assistive screening tool**, not a replacement for professional fact-checking.
-
-Important claims should be independently verified using reliable sources.
-
----
-
-# 🔮 Future Enhancements
-
-Potential future improvements include:
-
-- Integration with trusted news and fact-checking sources
-- Retrieval-Augmented Generation (RAG) for evidence-based verification
-- Source credibility analysis
-- Claim extraction
-- Evidence retrieval
-- Explainable AI
-- Transformer-based NLP models
-- Multilingual fake-news detection
-- Real-time news analysis
-- Browser extension
-- Improved calibration of confidence scores
-- Larger and more diverse external validation datasets
-- Cloud deployment
-- Authentication and user history
-- Database-based prediction history
-
----
-
-# 📈 Future System Architecture
-
-A future version could extend the current system from classification toward evidence-based verification:
-
-```text
-                    News Article
-                         │
-                         ▼
-                  Claim Extraction
-                         │
-                         ▼
-                 Evidence Retrieval
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-        Trusted Sources        Fact-Checking
-              │                     │
-              └──────────┬──────────┘
-                         ▼
-                   AI Analysis
-                         │
-                         ▼
-              Evidence-Based Result
-```
-
-This would allow the system to provide supporting evidence rather than relying only on textual classification.
-
----
-
-# 📚 Project Validation
-
-The project was evaluated through multiple stages:
-
-```text
-Model Training
-      ↓
-Internal Validation
-      ↓
-Error Analysis
-      ↓
-Confidence Analysis
-      ↓
-External Validation
-      ↓
-External Threshold Analysis
-      ↓
-FastAPI Integration
-      ↓
-React Frontend Testing
-```
-
-This multi-stage evaluation approach helps identify both model performance and real-world limitations.
-
----
-
-# 👨‍💻 Author
+## Author
 
 **Jaswanth Jasthi**
 
-Computer Science & Engineering
+GitHub: [Jaswanth2409](https://github.com/Jaswanth2409)
 
-GitHub:
+Project Repository: [AI Fake News Detection System](https://github.com/Jaswanth2409/AI-Fake-News-Detector)
 
-https://github.com/Jaswanth2409
+## Disclaimer
 
----
-
-# ⭐ Project Highlights
-
-```text
-✓ NLP-based Fake News Detection
-✓ TF-IDF Feature Extraction
-✓ Machine Learning Classification
-✓ 98.97% Internal Validation Accuracy
-✓ 99.06% Internal Validation F1 Score
-✓ Confidence Threshold Analysis
-✓ External Validation
-✓ FastAPI REST API
-✓ React Frontend
-✓ Credibility Score
-✓ Misinformation Risk Level
-✓ Error Handling
-✓ GitHub Version Control
-```
-
----
-
-## ⚠️ Disclaimer
-
-This project is intended for **educational, research, and demonstration purposes**.
-
-The prediction generated by the system is a machine-learning-based estimate and should not be treated as definitive proof that a news article is true or false.
-
-Users should independently verify important information using reliable and authoritative sources.
+This project is intended for educational, research, and demonstration purposes. Its predictions are machine-learning-based estimates and should not be treated as definitive proof that an article is true or false. Always verify important claims using reliable sources.
